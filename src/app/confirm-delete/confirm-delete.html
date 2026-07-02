@@ -1,0 +1,27 @@
+<section class="delete-page">
+  <div class="dialog">
+    <div class="icon">!</div>
+    <p class="eyebrow">Exclusão simulada</p>
+    <h1>Excluir {{ entity() }}</h1>
+
+    @if (loading()) {
+      <p>Carregando registro...</p>
+    } @else if (deleted()) {
+      <p>
+        <strong>{{ recordName() }}</strong> foi marcado como excluído apenas nesta simulação.
+      </p>
+    } @else {
+      <p>
+        Você está prestes a simular a exclusão de <strong>{{ recordName() }}</strong>. Nenhum dado
+        real será removido da API.
+      </p>
+    }
+
+    <div class="actions">
+      @if (!deleted()) {
+        <button type="button" (click)="simulateDelete()">Confirmar simulação</button>
+      }
+      <a [routerLink]="listUrl()">{{ deleted() ? 'Voltar para a lista' : 'Cancelar' }}</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,85 @@
+<section class="page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Catálogo</p>
+      <h1>Produtos</h1>
+      <p>Consulta real na Platzi Fake Store API com filtros de pesquisa.</p>
+    </div>
+    <a class="primary-action" routerLink="/produtos/novo">Novo produto</a>
+  </div>
+
+  <form class="filters" (ngSubmit)="search()">
+    <label>
+      Buscar por título
+      <input name="title" [(ngModel)]="title" placeholder="Ex.: Shoes" />
+    </label>
+
+    <label>
+      Categoria
+      <select name="categoryId" [(ngModel)]="categoryId">
+        <option [ngValue]="0">Todas</option>
+        @for (category of categories(); track category.id) {
+          <option [ngValue]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Preço mínimo
+      <input name="minPrice" type="number" min="0" [(ngModel)]="minPrice" />
+    </label>
+
+    <label>
+      Preço máximo
+      <input name="maxPrice" type="number" min="0" [(ngModel)]="maxPrice" />
+    </label>
+
+    <div class="filter-actions">
+      <button type="submit">Filtrar</button>
+      <button type="button" class="ghost" (click)="clearFilters()">Limpar</button>
+    </div>
+  </form>
+
+  <div class="summary-row">
+    <div>
+      <strong>{{ products().length }}</strong>
+      <span>produtos exibidos</span>
+    </div>
+    <div>
+      <strong>{{ totalValue() | currency: 'USD' }}</strong>
+      <span>valor somado</span>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="state">Carregando produtos...</p>
+  } @else if (error()) {
+    <p class="state error">{{ error() }}</p>
+  } @else {
+    <div class="products-grid">
+      @for (product of products(); track trackByProductId($index, product)) {
+        <article class="product-card">
+          <img
+            [src]="product.images[0] || 'https://picsum.photos/seed/product/600/420'"
+            [alt]="product.title"
+            (error)="$any($event.target).src = 'https://picsum.photos/seed/product/600/420'"
+          />
+          <div class="product-body">
+            <span class="category-pill">{{ product.category.name }}</span>
+            <h2>{{ product.title }}</h2>
+            <p>{{ product.description }}</p>
+            <div class="product-footer">
+              <strong>{{ product.price | currency: 'USD' }}</strong>
+              <div class="actions">
+                <a [routerLink]="['/produtos', product.id, 'editar']">Editar</a>
+                <a class="danger" [routerLink]="['/produtos', product.id, 'excluir']">Excluir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="state">Nenhum produto encontrado para os filtros informados.</p>
+      }
+    </div>
+  }
+</section>

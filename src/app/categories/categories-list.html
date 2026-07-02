@@ -1,0 +1,61 @@
+<section class="page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Organização</p>
+      <h1>Categorias</h1>
+      <p>Listagem das categorias disponíveis para classificar os produtos.</p>
+    </div>
+    <a class="primary-action" routerLink="/categorias/nova">Nova categoria</a>
+  </div>
+
+  <div class="filters">
+    <label>
+      Buscar por nome
+      <input
+        [ngModel]="searchTerm()"
+        (ngModelChange)="updateSearch($event)"
+        placeholder="Ex.: Clothes"
+      />
+    </label>
+
+    <label>
+      ID mínimo
+      <input
+        type="number"
+        min="1"
+        [ngModel]="minId()"
+        (ngModelChange)="updateMinId($event)"
+      />
+    </label>
+
+    <button type="button" (click)="clearFilters()">Limpar</button>
+  </div>
+
+  @if (loading()) {
+    <p class="state">Carregando categorias...</p>
+  } @else if (error()) {
+    <p class="state error">{{ error() }}</p>
+  } @else {
+    <div class="category-grid">
+      @for (category of filteredCategories(); track category.id) {
+        <article class="category-card">
+          <img
+            [src]="category.image || 'https://picsum.photos/seed/category/600/420'"
+            [alt]="category.name"
+            (error)="$any($event.target).src = 'https://picsum.photos/seed/category/600/420'"
+          />
+          <div>
+            <span>#{{ category.id }}</span>
+            <h2>{{ category.name }}</h2>
+            <div class="actions">
+              <a [routerLink]="['/categorias', category.id, 'editar']">Editar</a>
+              <a class="danger" [routerLink]="['/categorias', category.id, 'excluir']">Excluir</a>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="state">Nenhuma categoria encontrada para os filtros informados.</p>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,80 @@
+<section class="form-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Protótipo</p>
+      <h1>{{ editMode() ? 'Editar produto' : 'Novo produto' }}</h1>
+      <p>{{ message() }}</p>
+    </div>
+    <a routerLink="/produtos">Voltar</a>
+  </div>
+
+  @if (loading()) {
+    <p class="state">Carregando produto...</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-grid">
+      <label>
+        Título
+        <input formControlName="title" />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <span class="field-error">Informe um título com pelo menos 3 caracteres.</span>
+        }
+      </label>
+
+      <label>
+        Preço
+        <input type="number" min="1" formControlName="price" />
+        @if (form.controls.price.touched && form.controls.price.invalid) {
+          <span class="field-error">Informe um preço maior que zero.</span>
+        }
+      </label>
+
+      <label>
+        Categoria
+        <select formControlName="categoryId">
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+          <span class="field-error">Selecione uma categoria.</span>
+        }
+      </label>
+
+      <label>
+        URL da imagem
+        <input formControlName="image" />
+        @if (form.controls.image.touched && form.controls.image.invalid) {
+          <span class="field-error">Informe a URL da imagem.</span>
+        }
+      </label>
+    </div>
+
+    <label>
+      Descrição
+      <textarea rows="6" formControlName="description"></textarea>
+      @if (form.controls.description.touched && form.controls.description.invalid) {
+        <span class="field-error">Informe uma descrição com pelo menos 10 caracteres.</span>
+      }
+    </label>
+
+    <div class="preview">
+      <img
+        [src]="form.controls.image.value"
+        alt="Preview do produto"
+        (error)="$any($event.target).src = 'https://picsum.photos/seed/produto-preview/800/600'"
+      />
+      <div>
+        <span>Preview</span>
+        <strong>{{ form.controls.title.value || 'Nome do produto' }}</strong>
+        <p>Esta tela simula inclusão e edição. O canDeactivate pergunta antes de sair se houver dados alterados.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Simular salvamento</button>
+      <a routerLink="/produtos">Cancelar</a>
+    </div>
+  </form>
+</section>

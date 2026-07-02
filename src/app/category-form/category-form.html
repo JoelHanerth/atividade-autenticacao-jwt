@@ -1,0 +1,50 @@
+<section class="form-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Protótipo</p>
+      <h1>{{ editMode() ? 'Editar categoria' : 'Nova categoria' }}</h1>
+      <p>{{ message() }}</p>
+    </div>
+    <a routerLink="/categorias">Voltar</a>
+  </div>
+
+  @if (loading()) {
+    <p class="state">Carregando categoria...</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label>
+      Nome
+      <input formControlName="name" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <span class="field-error">Informe um nome com pelo menos 3 caracteres.</span>
+      }
+    </label>
+
+    <label>
+      URL da imagem
+      <input formControlName="image" />
+      @if (form.controls.image.touched && form.controls.image.invalid) {
+        <span class="field-error">Informe a URL da imagem.</span>
+      }
+    </label>
+
+    <div class="preview">
+      <img
+        [src]="form.controls.image.value"
+        alt="Preview da categoria"
+        (error)="$any($event.target).src = 'https://picsum.photos/seed/categoria-preview/800/600'"
+      />
+      <div>
+        <span>Preview</span>
+        <strong>{{ form.controls.name.value || 'Nome da categoria' }}</strong>
+        <p>Inclusão e edição são apenas simuladas; o canDeactivate protege alterações pendentes.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Simular salvamento</button>
+      <a routerLink="/categorias">Cancelar</a>
+    </div>
+  </form>
+</section>

@@ -45,7 +45,7 @@ export class ProductsList implements OnInit {
       })
       .subscribe({
         next: (products) => {
-          this.products.set(products);
+          this.products.set(this.applyLocalFilters(products));
           this.loading.set(false);
         },
         error: () => {
@@ -71,6 +71,23 @@ export class ProductsList implements OnInit {
     this.storeApi.getCategories().subscribe({
       next: (categories) => this.categories.set(categories),
       error: () => this.categories.set([]),
+    });
+  }
+
+  private applyLocalFilters(products: Product[]): Product[] {
+    const title = this.title.trim().toLowerCase();
+    const categoryId = this.categoryId;
+    const minPrice = this.minPrice;
+    const maxPrice = this.maxPrice;
+
+    return products.filter((product) => {
+      const price = Number(product.price);
+      const matchesTitle = !title || product.title.toLowerCase().includes(title);
+      const matchesCategory = !categoryId || product.category.id === categoryId;
+      const matchesMinPrice = minPrice == null || price >= minPrice;
+      const matchesMaxPrice = maxPrice == null || price <= maxPrice;
+
+      return matchesTitle && matchesCategory && matchesMinPrice && matchesMaxPrice;
     });
   }
 }
